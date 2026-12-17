@@ -3,8 +3,7 @@ import React, { useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, HashRouter } from "react-router";
 import { registerSW } from "virtual:pwa-register";
-import { App, warmWebWorkspace } from "./app/App";
-import { isWorkspaceNavigation } from "./lib/workspace-route";
+import { App } from "./app/App";
 import { bootstrapI18n } from "./i18n";
 import { emitPwaUpdateNotice } from "./lib/pwa-update-notice";
 import { withEnvironmentTitlePrefix } from "./lib/environment-title";
@@ -105,7 +104,17 @@ const registerProductionServiceWorker = () => {
   });
 };
 
-const mountApp = (queryClient: QueryClient) => {
+const mountApp = () => {
+  const queryClient = new QueryClient({
+    defaultOptions: {
+      queries: {
+        refetchOnWindowFocus: false,
+        retry: 1,
+        staleTime: 15_000,
+      },
+    },
+  });
+
   const root = document.getElementById("root");
 
   if (!root) {
@@ -140,19 +149,6 @@ const mountApp = (queryClient: QueryClient) => {
 };
 
 const bootstrap = async () => {
-  const queryClient = new QueryClient({
-    defaultOptions: {
-      queries: {
-        refetchOnWindowFocus: false,
-        retry: 1,
-        staleTime: 15_000,
-      },
-    },
-  });
-
-  if (import.meta.env.PROD && !isDesktopRenderer && isWorkspaceNavigation({ request: { mode: "navigate" }, url: new URL(location.href), sameOrigin: true })) {
-    warmWebWorkspace(queryClient);
-  }
   await bootstrapI18n();
   if (import.meta.env.DEV) {
     const reloading = await clearDevelopmentPwaState();
@@ -163,7 +159,7 @@ const bootstrap = async () => {
     registerProductionServiceWorker();
   }
 
-  mountApp(queryClient);
+  mountApp();
 };
 
 void bootstrap();

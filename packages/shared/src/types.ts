@@ -223,7 +223,6 @@ export type AiProviderConfig = {
   hasApiKey: boolean;
   models: AiModelConfig[];
   credentialsUnavailable?: boolean;
-  customHeaderNames?: string[];
 };
 
 export type AiSettings = {
@@ -231,7 +230,6 @@ export type AiSettings = {
   defaultModelId: string | null;
   encryptionConfigured: boolean;
   readOnly: boolean;
-  customRequestHeadersSupported?: boolean;
 };
 
 export type AiTranscriptionModel = {

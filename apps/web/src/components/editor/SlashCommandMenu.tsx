@@ -5,7 +5,6 @@ import { PluginKey } from "@tiptap/pm/state";
 import Suggestion, { type SuggestionProps } from "@tiptap/suggestion";
 import {
   BetweenHorizontalStart,
-  Bookmark,
   Bot,
   Braces,
   CalendarClock,
@@ -23,7 +22,6 @@ import {
   List,
   ListOrdered,
   ListTodo,
-  PenTool,
   Pilcrow,
   Quote,
   Sigma,
@@ -64,9 +62,7 @@ export type SlashCommandId =
   | "current-date-time"
   | "attachment"
   | "note-link"
-  | "external-link"
-  | "bookmark-card"
-  | "embedded-whiteboard";
+  | "external-link";
 
 type SlashCommandGroup = "suggested" | "basic" | "insert";
 type SlashCommandIcon = ComponentType<{ className?: string }>;
@@ -85,7 +81,6 @@ export type SlashCommandActions = {
   openExternalLinkPicker: () => void;
   openNoteLinkPicker: () => void;
   openMathFormula: (kind: "inline" | "block", range?: { from: number; to: number }) => void;
-  insertEmbeddedWhiteboard: () => void;
 };
 
 export type SlashCommandItem = {
@@ -135,8 +130,6 @@ export const createSlashCommandItems = (labels: SlashCommandLabels): SlashComman
   { id: "attachment", command: "upload", group: "insert", icon: FileUp, label: labels.items.attachment, keywords: ["file", "attachment", "文件", "上传", "附件"] },
   { id: "note-link", command: "note", group: "insert", icon: Link, label: labels.items["note-link"], keywords: ["link", "memo", "card", "reference", "笔记", "引用", "卡片"] },
   { id: "external-link", command: "link", group: "insert", icon: Link, label: labels.items["external-link"], keywords: ["url", "web", "链接", "网址"] },
-  { id: "bookmark-card", command: "bookmark", group: "insert", icon: Bookmark, label: labels.items["bookmark-card"], keywords: ["url", "web", "card", "bookmark", "书签", "卡片", "链接卡片"] },
-  { id: "embedded-whiteboard", command: "draw", group: "insert", icon: PenTool, label: labels.items["embedded-whiteboard"], keywords: ["whiteboard", "draw", "sketch", "canvas", "excalidraw", "手写", "绘图", "画板", "涂鸦", "草图"] },
 ];
 
 export const filterSlashCommandItems = (items: SlashCommandItem[], query: string) => {
@@ -267,13 +260,8 @@ const runSlashCommand = ({
       window.requestAnimationFrame(actions.openNoteLinkPicker);
       break;
     case "external-link":
-    case "bookmark-card":
       chain.run();
       window.requestAnimationFrame(actions.openExternalLinkPicker);
-      break;
-    case "embedded-whiteboard":
-      chain.run();
-      window.requestAnimationFrame(actions.insertEmbeddedWhiteboard);
       break;
   }
 };

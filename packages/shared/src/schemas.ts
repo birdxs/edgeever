@@ -22,7 +22,6 @@ import {
 } from "./ai-assistant";
 import { AI_MODEL_OUTPUT_BUDGET_LIMITS, type AiModelOutputBudgetField } from "./ai-output-budgets";
 import { AI_MODEL_CAPABILITY_MAX_TOKENS, AI_MODEL_CAPABILITY_SOURCES } from "./ai-model-capabilities";
-import { normalizeAiRequestHeaders, validateAiRequestHeaders } from "./ai-request-headers";
 
 export const NotebookCreateSchema = z.object({
   name: z.string().trim().min(1).max(80),
@@ -414,17 +413,6 @@ export const AiTranscriptionDefaultModelUpdateSchema = z.object({
   modelConfigId: z.string().trim().min(1).nullable(),
 });
 
-export const AiCustomHeadersSchema = z.record(z.string(), z.string()).superRefine((value, context) => {
-  const result = validateAiRequestHeaders(value);
-  if (!result.ok) {
-    context.addIssue({
-      code: "custom",
-      path: result.header ? [result.header] : [],
-      message: `Invalid AI request header: ${result.issue}`,
-    });
-  }
-}).transform((value) => normalizeAiRequestHeaders(value) ?? {});
-
 const AiProviderConfigFieldsSchema = z.object({
   provider: AiProviderSchema,
   displayName: z.string().trim().min(1).max(80),
@@ -435,12 +423,10 @@ const AiProviderConfigFieldsSchema = z.object({
 export const AiProviderConfigCreateSchema = AiProviderConfigFieldsSchema.extend({
   apiKey: z.string().min(1).max(4096),
   initialModelId: z.string().trim().min(1).max(200).optional(),
-  customHeaders: AiCustomHeadersSchema.optional(),
 });
 
 export const AiProviderConfigUpdateSchema = AiProviderConfigFieldsSchema.extend({
   apiKey: z.string().min(1).max(4096).optional(),
-  customHeaders: AiCustomHeadersSchema.nullable().optional(),
 });
 
 export const AiProviderConnectionTestSchema = z.object({
@@ -448,7 +434,6 @@ export const AiProviderConnectionTestSchema = z.object({
   provider: AiProviderSchema.optional(),
   baseUrl: AiBaseUrlSchema.optional(),
   apiKey: z.string().min(1).max(4096).optional(),
-  customHeaders: AiCustomHeadersSchema.optional(),
 });
 
 const aiModelOutputBudget = (field: AiModelOutputBudgetField) => z.number()

@@ -1,5 +1,5 @@
 import type { AiPreparedTagSuggestions, AiPreparedTextGeneration, CompanionDiscoveryItem, CompanionPreparedDiscovery } from "@edgeever/shared";
-import { describeAiProviderHttpFailure, parseAiRequestHeaders } from "@edgeever/shared/ai-generation";
+import { describeAiProviderHttpFailure } from "@edgeever/shared/ai-generation";
 import { finalizeAiTagSuggestions, parseAiTagSuggestionNames } from "@edgeever/shared/ai-tag-suggestions";
 import { createClientAiModel } from "./ai-model";
 
@@ -38,7 +38,6 @@ export const parsePreparedAiText = (value: unknown): AiPreparedTextGeneration | 
   ) {
     return null;
   }
-  const requestHeaders = parseAiRequestHeaders(record.requestHeaders);
   return {
     provider: record.provider,
     baseUrl: record.baseUrl,
@@ -48,7 +47,6 @@ export const parsePreparedAiText = (value: unknown): AiPreparedTextGeneration | 
     prompt: record.prompt,
     maxOutputTokens: record.maxOutputTokens,
     ...(typeof record.temperature === "number" ? { temperature: record.temperature } : {}),
-    ...(requestHeaders ? { requestHeaders } : {}),
   };
 };
 
@@ -83,7 +81,6 @@ export const parsePreparedDiscovery = (value: unknown): CompanionPreparedDiscove
   ) {
     return null;
   }
-  const requestHeaders = parseAiRequestHeaders(record.requestHeaders);
   return {
     quiet: false,
     turnId: record.turnId,
@@ -94,7 +91,6 @@ export const parsePreparedDiscovery = (value: unknown): CompanionPreparedDiscove
     instructions: record.instructions,
     prompt: record.prompt,
     maxOutputTokens: record.maxOutputTokens,
-    ...(requestHeaders ? { requestHeaders } : {}),
   };
 };
 
@@ -111,7 +107,6 @@ export const generateDirectAiText = async (
         baseUrl: prepared.baseUrl,
         apiKey: prepared.apiKey,
         modelId: prepared.modelId,
-        requestHeaders: prepared.requestHeaders,
         fetch: options.fetch,
       }),
       system: prepared.system,
@@ -138,7 +133,6 @@ export const generateDirectDiscoveryOutput = async (
       baseUrl: prepared.baseUrl,
       apiKey: prepared.apiKey,
       modelId: prepared.modelId,
-      requestHeaders: prepared.requestHeaders,
       fetch: options.fetch,
     }),
     maxRetries: 0,

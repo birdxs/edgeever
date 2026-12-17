@@ -93,29 +93,6 @@ export const de = {
     "emptyCanvas": "Die Zeichenfläche ist leer. Zeichne zuerst etwas.",
     "downloadSource": "Originalquelle herunterladen"
   },
-  embeddedCanvas: {
-    titlePlaceholder: "Zeichenflächentitel (optional)",
-    titleLabel: "Titel der eingebetteten Zeichenfläche",
-    previewOnlyBadge: "Nur Vorschau",
-    compactHeight: "Zeichenflächenhöhe verringern",
-    expandHeight: "Zeichenflächenhöhe vergrößern",
-    cancel: "Abbrechen",
-    done: "Speichern",
-    edit: "Bearbeiten",
-    startDrawing: "Zeichnen starten",
-    remove: "Zeichenfläche entfernen",
-    emptyPrompt: "Klicken, um direkt zu zeichnen",
-    emptyReadOnly: "Leerer Zeichenblock",
-    missingNote: "Wähle oder erstelle eine Notiz, bevor du die Zeichnung speicherst.",
-    unsupportedKindPlaceholder: "Die direkte Bearbeitung für {{kind}} wird in einem zukünftigen Update unterstützt.",
-    kinds: {
-      whiteboard: "Whiteboard",
-      "mind-map": "Mindmap",
-      flowchart: "Flussdiagramm",
-      architecture: "Architekturdiagramm",
-      infographic: "Infografik",
-    },
-  },
   "poster": {
     "design": {
       "downloadSource": "Originalquelle herunterladen",
@@ -1853,17 +1830,6 @@ export const de = {
     "apiKeyCreateHint": "Die Zugangsdaten werden auf dem EdgeEver-Server verschlüsselt.",
     "apiKeySavedHint": "Der Schlüssel ist verschlüsselt. Leer lassen, um ihn unverändert beizubehalten.",
     "apiKeyStoredPlaceholder": "Gespeichert; neuen Schlüssel eingeben, um ihn zu ersetzen",
-    "customHeaders": "Benutzerdefinierte Anfrage-Header",
-    "customHeadersCreateHint": "Optional. Eine Name: Value-Zeile pro Eintrag; Werte werden verschlüsselt und nach dem Speichern nicht mehr angezeigt.",
-    "customHeadersSavedHint": "{{count}} gespeicherte Header. Werte sind ausgeblendet; leer lassen, um sie zu behalten, oder Header eingeben, um alle zu ersetzen.",
-    "customHeadersClear": "Alle gespeicherten Header entfernen",
-    "customHeadersPlaceholder": "x-custom-header: value",
-    "customHeadersInvalidFormat": "Ungültiges Format: Jede Zeile muss Name: Value mit einem Wert enthalten.",
-    "customHeadersInvalidName": "Ungültiger Header-Name: {{name}}",
-    "customHeadersForbidden": "Header nicht erlaubt: {{name}}",
-    "customHeadersDuplicate": "Doppelter Header: {{name}}",
-    "customHeadersTooMany": "Zu viele benutzerdefinierte Header: maximal {{count}} zulässig.",
-    "customHeadersTooLarge": "Die Gesamtgröße der benutzerdefinierten Header überschreitet das Limit; kürzen Sie die Werte und versuchen Sie es erneut.",
     "serviceEnabled": "Dienst aktivieren",
     "serviceEnabledStatus": "Aktiviert",
     "serviceDisabledStatus": "Deaktiviert",
@@ -3156,20 +3122,11 @@ export const de = {
   },
   "audioPlayer": {
     "label": "Audioplayer: {{filename}}",
-    "unavailable": "Dieses Audioformat kann auf diesem Gerät nicht abgespielt werden. Sie können es weiterhin herunterladen oder extern öffnen.",
-    playbackRate: "Wiedergabegeschwindigkeit: {{rate}}x",
+    "unavailable": "Dieses Audioformat kann auf diesem Gerät nicht abgespielt werden. Sie können es weiterhin herunterladen oder extern öffnen."
   },
   "videoPlayer": {
     "label": "Videoplayer: {{filename}}",
     "unavailable": "Dieses Videoformat kann auf diesem Gerät nicht abgespielt werden. Sie können es weiterhin herunterladen oder extern öffnen."
-  },
-  bookmarkCard: {
-    loading: "Linkvorschau wird abgerufen…",
-    refresh: "Linkvorschau aktualisieren",
-    openExternal: "Link in neuem Tab öffnen",
-    revertToLink: "In normalen Link umwandeln",
-    pastePrompt: "Externer Link eingefügt. In Lesezeichen-Karte umwandeln?",
-    convertAction: "In Lesezeichen-Karte umwandeln",
   },
   "videoEmbed": {
     "bilibili": "Bilibili",
@@ -3781,8 +3738,7 @@ export const de = {
       "ai": "KI fragen",
       "currentDate": "Aktuelles Datum",
       "currentTime": "Aktuelle Uhrzeit",
-      "currentDateTime": "Aktuelles Datum und Uhrzeit",
-      bookmarkCard: "Lesezeichen-Karte",
+      "currentDateTime": "Aktuelles Datum und Uhrzeit"
     }
   },
   "editorToolbar": {
@@ -3820,7 +3776,6 @@ export const de = {
     "codeCopyFailed": "Kopieren fehlgeschlagen",
     "codeLanguage": "Codesprache",
     "plainText": "Reiner Text",
-    embeddedWhiteboard: "Eingebettetes Whiteboard",
     "mermaidDiagram": "Mermaid-Diagramm einfügen",
     "mermaidPreview": "Mermaid-Diagrammvorschau",
     "mermaidRendering": "Diagramm wird gerendert...",
@@ -3879,7 +3834,6 @@ export const de = {
     "urlPlaceholder": "https://example.com",
     "textLabel": "Anzeigetext",
     "textPlaceholder": "Optional – Standard ist die URL",
-    insertAsBookmark: "Als Lesezeichen-Karte einfügen",
     "apply": "Anwenden",
     "remove": "Link entfernen",
     "errorEmpty": "Geben Sie eine URL ein.",

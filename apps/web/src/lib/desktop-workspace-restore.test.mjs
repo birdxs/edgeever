@@ -57,7 +57,6 @@ describe("desktop workspace restore", () => {
       expect(shouldRestoreDesktopWorkspace()).toBe(true);
     } finally {
       if (previous !== undefined) globalThis.window = previous;
-      else delete globalThis.window.edgeeverDesktop;
     }
   });
 });

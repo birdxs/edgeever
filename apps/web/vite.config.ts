@@ -1,4 +1,3 @@
-import { isWorkspaceNavigation } from "./src/lib/workspace-route.ts";
 import { automaticPosterThumbnails } from "./poster-thumbnails.ts";
 import { pdfjsWasmAssets } from "./pdfjs-wasm.ts";
 import react from "@vitejs/plugin-react";
@@ -6,7 +5,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { resolveDeploymentBuildMetadata } from "@edgeever/shared/deployment-metadata";
 import { POSTER_RENDER_EVENTS_PATH } from "@edgeever/shared/poster-render-events";
 import { execSync } from "node:child_process";
-import { readFileSync, statSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { fileURLToPath, URL } from "node:url";
 import { defineConfig, type Plugin } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
@@ -96,29 +95,6 @@ const OPTIONAL_CHUNK_WARNING_LIMIT_KB = 1_700;
 const TARGET_VENDOR_CHUNK_BYTES = 450 * 1024;
 const releaseTimestamp = resolveReleaseTimestamp(process.env.EDGE_EVER_RELEASED_AT) || readLatestReleaseCommitTimestamp();
 const deploymentMetadata = resolveDeploymentBuildMetadata(process.env);
-// Walk static imports, including chunks omitted from HTML modulepreload hints.
-// Dynamic editors remain on demand. Only the workspace entry is warmed.
-const shellAssets = new Set<string>();
-const collectShellAssets: Plugin = {
-  name: "edgeever-shell-assets",
-  apply: "build",
-  generateBundle(_, bundle) {
-    shellAssets.clear();
-    const visit = (file: string) => {
-      const chunk = bundle[file];
-      if (!chunk || chunk.type !== "chunk" || shellAssets.has(file)) return;
-      shellAssets.add(file);
-      for (const css of chunk.viteMetadata?.importedCss ?? []) shellAssets.add(css);
-      for (const dependency of chunk.imports) visit(dependency);
-    };
-    for (const chunk of Object.values(bundle)) {
-      if (chunk.type !== "chunk") continue;
-      if (chunk.isEntry && chunk.name === "app") visit(chunk.fileName);
-      if (chunk.name === "WorkspaceApp") shellAssets.add(chunk.fileName);
-    }
-  },
-};
-
 const isDesktopBuild = process.env.EDGE_EVER_DESKTOP_BUILD === "1";
 // All supported browsers and Electron runtimes support WOFF2. Drop KaTeX's
 // legacy WOFF and TTF fallbacks so Vite only emits the ~250 KiB WOFF2 set.
@@ -191,7 +167,6 @@ export default defineConfig({
     publicShareMarkdownDev(),
     developmentServiceWorkerReset,
     react(),
-    collectShellAssets,
     VitePWA({
       registerType: "autoUpdate",
       includeAssets: [],
@@ -227,30 +202,28 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // Precache only fingerprinted assets plus the web manifest. Keep optional editors
-        // and the large workspace dependency tree out of the install path.
+        // Install-time precache excludes the app shell. The plugin still
+        // injects the web manifest so the app stays installable; other
+        // caches fill on first use.
         globPatterns: [],
-        manifestTransforms: [async (entries) => ({
-          manifest: [
-            ...entries,
-            ...Array.from(shellAssets).sort().map(url => ({
-              url,
-              revision: null, // Vite fingerprints each file.
-              size: statSync(new URL("./dist/" + url, import.meta.url)).size,
-            })),
-          ],
-          warnings: [],
-        })],
+        globIgnores: ["**/*"],
         cleanupOutdatedCaches: true,
         navigateFallback: null,
         navigationPreload: true,
         runtimeCaching: [
           {
-            urlPattern: isWorkspaceNavigation,
+            urlPattern: ({ request, url }) =>
+              request.mode === "navigate" &&
+              // Share HTML includes the note. Leave it out of the shared navigation cache.
+              !/^\/(?:share|s)\//.test(url.pathname) &&
+              !["/mobile-edit.html", "/note-print.html", "/tiptap-ime-test.html"].includes(url.pathname),
             handler: "NetworkFirst",
             options: {
               cacheName: "edgeever-app-shell",
-              cacheableResponse: { statuses: [200] },
+              networkTimeoutSeconds: 5,
+              cacheableResponse: {
+                statuses: [0, 200],
+              },
             },
           },
           {

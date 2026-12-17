@@ -12,7 +12,6 @@ import { EditorContent, Extension, useEditor, useEditorState, type Editor } from
 import { EdgeEverLink } from "@edgeever/shared/editor-link";
 import * as Clipboard from "expo-clipboard";
 import {
-  TABLE_ROW_HEIGHTS, type TableRowHeight,
   AI_SELECTED_TEXT_ACTIONS,
   AI_TARGET_LANGUAGES,
   AI_TONES,
@@ -156,7 +155,6 @@ export interface LocalTiptapEditorRef extends DOMImperativeFactory {
 }
 
 type LocalTiptapEditorSharedProps = {
-  tableRowHeight?: TableRowHeight;
   baseUrl: string;
   content: EditorDoc;
   dom?: DOMProps;
@@ -646,11 +644,6 @@ const scrollEditorPositionIntoView = (
 
 function LocalTiptapEditorImpl(props: LocalTiptapEditorProps) {
   const isViewer = props.mode === "viewer";
-  const [previewHeight, setPreviewHeight] = useState<TableRowHeight>();
-  const height = isViewer && props.tableRowHeight ? previewHeight ?? props.tableRowHeight : undefined;
-  const heights = props.locale === "zh-CN" ? ["行高", "低", "中等", "高", "超高", "自适应"]
-    : props.locale === "zh-TW" ? ["列高", "低", "中等", "高", "超高", "自適應"]
-    : ["Row height", "Low", "Medium", "High", "Extra high", "Auto"];
   const isViewerRef = useRef(isViewer);
   isViewerRef.current = isViewer;
   const visualDiagram = useMemo(() => {
@@ -2066,14 +2059,8 @@ function LocalTiptapEditorImpl(props: LocalTiptapEditorProps) {
   };
 
   return (
-    <div data-grid-height={height} className={isViewer ? "edgeever-editor-shell edgeever-viewer-shell" : "edgeever-editor-shell"}>
+    <div className={isViewer ? "edgeever-editor-shell edgeever-viewer-shell" : "edgeever-editor-shell"}>
       <style>{getEditorStyles(props.theme, { viewer: isViewer })}</style>
-      {height && <label className="grid-height-picker">
-        {heights[0]}
-        <select value={height} onChange={event => setPreviewHeight(event.target.value as TableRowHeight)}>
-          {TABLE_ROW_HEIGHTS.map((key, index) => <option key={key} value={key}>{heights[index + 1]}</option>)}
-        </select>
-      </label>}
       {!isViewer ? (
         <div aria-label={getMobileEditorToolbarLabel(props.locale)} className="edgeever-editor-toolbar" role="toolbar">
           {MOBILE_EDITOR_TOOLBAR_ACTIONS.map((action) => (
@@ -3701,56 +3688,6 @@ const getEditorStyles = (theme: "light" | "dark", options?: { viewer?: boolean }
   .edgeever-editor-content .edgeever-unsupported-content--block { display: block; margin: 8px 0; padding: 12px; }
   .edgeever-editor-content .edgeever-unsupported-content--inline { display: inline-block; margin: 0 2px; padding: 2px 6px; }
   .edgeever-editor-content .edgeever-unsupported-mark { border-bottom: 1px dashed ${theme === "dark" ? "#94a3b8" : "#64748b"}; }
-  .edgeever-editor-content .edgeever-bookmark-card {
-    margin: 12px 0;
-    border: 1px solid ${theme === "dark" ? "#334155" : "#e2e8f0"};
-    border-radius: 12px;
-    overflow: hidden;
-    background: ${theme === "dark" ? "#0f172a" : "#ffffff"};
-  }
-  .edgeever-editor-content .edgeever-bookmark-card-link {
-    display: flex;
-    align-items: stretch;
-    justify-content: space-between;
-    gap: 12px;
-    text-decoration: none;
-    color: inherit;
-  }
-  .edgeever-editor-content .edgeever-bookmark-card-body {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    min-width: 0;
-    flex: 1;
-    padding: 12px 14px;
-  }
-  .edgeever-editor-content .edgeever-bookmark-card-title {
-    font-size: 14px;
-    font-weight: 600;
-    color: ${theme === "dark" ? "#f1f5f9" : "#1e293b"};
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .edgeever-editor-content .edgeever-bookmark-card-description {
-    margin: 0;
-    font-size: 12px;
-    line-height: 1.45;
-    color: ${theme === "dark" ? "#94a3b8" : "#64748b"};
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-  .edgeever-editor-content .edgeever-bookmark-card-domain {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 12px;
-    color: ${theme === "dark" ? "#94a3b8" : "#64748b"};
-  }
-  .edgeever-editor-content .edgeever-bookmark-card-favicon { width: 14px; height: 14px; border-radius: 2px; object-fit: contain; }
-  .edgeever-editor-content .edgeever-bookmark-card-cover { width: 104px; max-height: 96px; object-fit: cover; flex-shrink: 0; }
   .edgeever-editor-content a.edgeever-attachment-link::after, .edgeever-editor-content a[href*="/api/v1/resources/"]::after {
     margin-left: auto;
     flex: 0 0 auto;
@@ -3878,22 +3815,6 @@ const getEditorStyles = (theme: "light" | "dark", options?: { viewer?: boolean }
   .edgeever-editor-content tbody tr:nth-child(even) td { background: ${theme === "dark" ? "rgba(15, 23, 42, 0.6)" : "#fafafa"}; }
   .edgeever-editor-content tbody tr:hover td { background: ${theme === "dark" ? "#1e293b" : "#f1f5f9"}; }
   .edgeever-editor-content th p, .edgeever-editor-content td p { margin: 0; }
-  .grid-height-picker { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 14px; }
-  .grid-height-picker select { padding: 6px; font: inherit; background: transparent; color: inherit; border: 1px solid #94a3b8; border-radius: 6px; }
-  [data-grid-height="low"] { --grid-height: 40px; --grid-lines: 1; }
-  [data-grid-height="medium"] { --grid-height: 64px; --grid-lines: 2; }
-  [data-grid-height="high"] { --grid-height: 88px; --grid-lines: 3; }
-  [data-grid-height="extraHigh"] { --grid-height: 136px; --grid-lines: 5; }
-  [data-grid-height] .edgeever-viewer-content td { box-sizing: border-box; height: var(--grid-height, 40px); }
-  [data-grid-height="low"] .edgeever-viewer-content td { vertical-align: middle; }
-  [data-grid-height] .edgeever-viewer-content td p {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: var(--grid-lines, none);
-    overflow: hidden;
-    overflow-wrap: anywhere;
-    line-height: 22px;
-  }
   .edgeever-editor-content .selectedCell::after { position: absolute; inset: 0; content: ""; pointer-events: none; background: rgba(16, 185, 129, 0.14); }
   .edgeever-image-upload-placeholder { position: relative; max-width: 100%; min-height: 112px; margin: 14px auto; overflow: hidden; border-radius: 10px; background: ${theme === "dark" ? "#1e293b" : "#f1f5f9"}; }
   .edgeever-image-upload-preview { display: block; width: 100%; max-height: 360px; margin: 0 !important; object-fit: contain; border-radius: 10px; }

@@ -93,29 +93,6 @@ export const fr = {
     emptyCanvas: "La toile est vide. Dessinez d’abord quelque chose.",
     downloadSource: "Télécharger la source originale",
   },
-  embeddedCanvas: {
-    titlePlaceholder: "Titre du canevas (facultatif)",
-    titleLabel: "Titre du canevas intégré",
-    previewOnlyBadge: "Aperçu uniquement",
-    compactHeight: "Réduire la hauteur du canevas",
-    expandHeight: "Agrandir la hauteur du canevas",
-    cancel: "Annuler",
-    done: "Enregistrer",
-    edit: "Modifier",
-    startDrawing: "Commencer à dessiner",
-    remove: "Supprimer le canevas",
-    emptyPrompt: "Cliquer pour dessiner directement",
-    emptyReadOnly: "Bloc de dessin vide",
-    missingNote: "Sélectionnez ou créez une note avant d'enregistrer le dessin.",
-    unsupportedKindPlaceholder: "L'édition intégrée pour {{kind}} sera prise en charge dans une prochaine mise à jour.",
-    kinds: {
-      whiteboard: "Tableau blanc",
-      "mind-map": "Carte mentale",
-      flowchart: "Organigramme",
-      architecture: "Schéma d'architecture",
-      infographic: "Infographie",
-    },
-  },
   poster: {
     design: {
       downloadSource: "Télécharger la source originale",
@@ -1853,17 +1830,6 @@ export const fr = {
     apiKeyCreateHint: "L'identifiant est chiffré sur le serveur EdgeEver.",
     apiKeySavedHint: "La clé est chiffrée. Laissez vide pour la conserver sans modification.",
     apiKeyStoredPlaceholder: "Enregistrée ; entrez une nouvelle clé pour la remplacer",
-    customHeaders: "En-têtes de requête personnalisés",
-    customHeadersCreateHint: "Facultatif. Un couple Nom : Valeur par ligne ; les valeurs sont chiffrées et masquées après l'enregistrement.",
-    customHeadersSavedHint: "{{count}} en-têtes enregistrés. Les valeurs sont masquées ; laissez vide pour les conserver ou saisissez des en-têtes pour tous les remplacer.",
-    customHeadersClear: "Supprimer tous les en-têtes enregistrés",
-    customHeadersPlaceholder: "x-custom-header: value",
-    customHeadersInvalidFormat: "Format non valide : chaque ligne doit être Nom : Valeur avec une valeur non vide.",
-    customHeadersInvalidName: "Nom d'en-tête non valide : {{name}}",
-    customHeadersForbidden: "En-tête non autorisé : {{name}}",
-    customHeadersDuplicate: "En-tête en double : {{name}}",
-    customHeadersTooMany: "Trop d'en-têtes personnalisés : {{count}} au maximum.",
-    customHeadersTooLarge: "La taille totale des en-têtes personnalisés dépasse la limite ; raccourcissez les valeurs et réessayez.",
     serviceEnabled: "Activer le service",
     serviceEnabledStatus: "Activé",
     serviceDisabledStatus: "Désactivé",
@@ -3156,20 +3122,11 @@ export const fr = {
   },
   audioPlayer: {
     label: "Lecteur audio : {{filename}}",
-    unavailable: "Ce format audio ne peut pas être lu sur cet appareil. Vous pouvez toujours le télécharger ou l'ouvrir en externe.",
-    playbackRate: "Vitesse de lecture : {{rate}}x",
+    unavailable: "Ce format audio ne peut pas être lu sur cet appareil. Vous pouvez toujours le télécharger ou l'ouvrir en externe."
   },
   videoPlayer: {
     label: "Lecteur vidéo : {{filename}}",
     unavailable: "Ce format vidéo ne peut pas être lu sur cet appareil. Vous pouvez toujours le télécharger ou l'ouvrir en externe."
-  },
-  bookmarkCard: {
-    loading: "Récupération de l'aperçu du lien…",
-    refresh: "Actualiser l'aperçu du lien",
-    openExternal: "Ouvrir le lien dans un nouvel onglet",
-    revertToLink: "Convertir en lien simple",
-    pastePrompt: "Lien externe collé. Le convertir en carte de signet ?",
-    convertAction: "Convertir en carte de signet",
   },
   videoEmbed: {
     bilibili: "Bilibili",
@@ -3781,8 +3738,7 @@ export const fr = {
       ai: "Demander à l'IA",
       currentDate: "Date actuelle",
       currentTime: "Heure actuelle",
-      currentDateTime: "Date et heure actuelles",
-      bookmarkCard: "Carte de signet",
+      currentDateTime: "Date et heure actuelles"
     }
   },
   editorToolbar: {
@@ -3820,7 +3776,6 @@ export const fr = {
     codeCopyFailed: "Échec de la copie",
     codeLanguage: "Langage du code",
     plainText: "Texte brut",
-    embeddedWhiteboard: "Tableau blanc intégré",
     mermaidDiagram: "Insérer un diagramme Mermaid",
     mermaidPreview: "Aperçu du diagramme Mermaid",
     mermaidRendering: "Rendu du diagramme en cours...",
@@ -3879,7 +3834,6 @@ export const fr = {
     urlPlaceholder: "https://example.com",
     textLabel: "Texte affiché",
     textPlaceholder: "Facultatif — utilise l'URL par défaut",
-    insertAsBookmark: "Insérer en carte de signet",
     apply: "Appliquer",
     remove: "Supprimer le lien",
     errorEmpty: "Veuillez saisir une URL.",

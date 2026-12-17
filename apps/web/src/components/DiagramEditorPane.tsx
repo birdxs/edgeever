@@ -1995,7 +1995,6 @@ export const DiagramEditorPane = ({
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchIndex, setSearchIndex] = useState(0);
-  const [searchFocusRequestToken, setSearchFocusRequestToken] = useState(0);
   const [mobileNotebookSheetOpen, setMobileNotebookSheetOpen] = useState(false);
   const [headerTitleSlot, setHeaderTitleSlot] = useState<HTMLDivElement | null>(null);
   const [headerStatusCluster, setHeaderStatusCluster] = useState<HTMLDivElement | null>(null);
@@ -3745,7 +3744,6 @@ export const DiagramEditorPane = ({
 
   const openSearch = useCallback(() => {
     setSearchOpen(true);
-    setSearchFocusRequestToken((current) => current + 1);
     window.requestAnimationFrame(() => {
       searchInputRef.current?.focus();
       searchInputRef.current?.select();
@@ -3990,7 +3988,6 @@ export const DiagramEditorPane = ({
         {searchOpen ? (
           <EditorNoteSearchBar
             inputRef={searchInputRef}
-            focusRequestToken={searchFocusRequestToken}
             query={searchQuery}
             replacement=""
             replaceOpen={false}

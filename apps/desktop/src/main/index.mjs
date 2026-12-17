@@ -68,7 +68,6 @@ import { normalizeUpdateProgress } from "./update-progress.mjs";
 import { inspectWindowsTaskbarShortcuts } from "./windows-taskbar-diagnostics.mjs";
 import { registerImageHostIpc } from "./image-host-ipc.mjs";
 import { createElectronPublicFetch, createPluginPublicNetworkRuntime } from "./plugin-public-network.mjs";
-import { fetchPublicLinkPreview } from "@edgeever/public-network/link-preview";
 import { createAiDirectRuntime } from "./ai-direct.mjs";
 import { chooseTrustedAcpPath, createAcpPathStore, validateTrustedAcpPath } from "./acp-path-store.mjs";
 import { createAcpHostRuntime, registerAcpIpc } from "./acp-host.mjs";
@@ -175,12 +174,11 @@ let rendererCrashDialogOpen = false;
 let rendererStartupFailureDialogOpen = false;
 let rendererStartupGuard = null;
 let rendererUnresponsiveTimer = null;
-const desktopPublicFetch = createElectronPublicFetch({
-  request: (options) => net.request(options),
-  resolveProxy: (url) => session.defaultSession.resolveProxy(url),
-});
 const pluginPublicNetwork = createPluginPublicNetworkRuntime({
-  fetchPublic: desktopPublicFetch,
+  fetchPublic: createElectronPublicFetch({
+    request: (options) => net.request(options),
+    resolveProxy: (url) => session.defaultSession.resolveProxy(url),
+  }),
 });
 const aiDirect = createAiDirectRuntime({
   fetchImpl: (url, init) => net.fetch(url, { ...init, credentials: "omit" }),
@@ -1604,11 +1602,6 @@ const startApplication = async () => {
   ipcMain.handle("desktop:resolve-video-short-url", async (event, url) => {
     if (!isAppRendererSender(event)) throw new Error("Video short-link resolution must come from an EdgeEver window");
     return resolveDesktopBilibiliShortUrl(url, (targetUrl, init) => net.fetch(targetUrl, { ...init, credentials: "omit" }));
-  });
-  ipcMain.handle("desktop:fetch-link-preview", async (event, url) => {
-    if (!isAppRendererSender(event)) throw new Error("Link preview requests must come from an EdgeEver window");
-    if (typeof url !== "string") throw new Error("Invalid URL");
-    return fetchPublicLinkPreview(url, desktopPublicFetch);
   });
   ipcMain.handle("desktop:ai-direct-open", async (event, requestId, input) => {
     if (!isAppRendererSender(event)) throw new Error("AI provider requests must come from the main window");

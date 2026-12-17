@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import type { Editor } from "@tiptap/react";
-import { BOOKMARK_CARD_NODE_TYPE, parseExternalBookmarkUrl, type MemoDetail } from "@edgeever/shared";
+import type { MemoDetail } from "@edgeever/shared";
 import {
   formatMarkdownLink,
   insertMarkdownSnippet,
@@ -240,26 +240,6 @@ export const useEditorLinkAndMathDialogs = ({
     [editor, effectiveReadOnly, markDirtyStatus, markdownSource, markdownSourceEditorRef, setMarkdownSource, useMarkdownSourceEditor],
   );
 
-  const applyBookmarkCard = useCallback(
-    ({ href, text }: { href: string; text: string }) => {
-      if (effectiveReadOnly || useMarkdownSourceEditor || useMobilePlainTextEditor || !isEditorReady(editor)) {
-        return;
-      }
-      const parsed = parseExternalBookmarkUrl(href);
-      if (!parsed) return;
-      const title = text && text !== href && text !== parsed.url ? text : "";
-      editor
-        .chain()
-        .focus()
-        .insertContent([
-          { type: BOOKMARK_CARD_NODE_TYPE, attrs: { url: parsed.url, title } },
-          { type: "paragraph" },
-        ])
-        .run();
-    },
-    [editor, effectiveReadOnly, useMarkdownSourceEditor, useMobilePlainTextEditor],
-  );
-
   const removeExternalLink = useCallback(() => {
     if (!isEditorReady(editor) || effectiveReadOnly) {
       return;
@@ -315,7 +295,6 @@ export const useEditorLinkAndMathDialogs = ({
     externalLinkDraft,
     openExternalLinkDialog,
     applyExternalLink,
-    applyBookmarkCard,
     removeExternalLink,
     externalLinkActive,
     mathFormulaOpen,

@@ -38,7 +38,6 @@ const ROOT_SOURCE_FILES = [
 ];
 export const SHARED_EXTENSION_SOURCE_FILES = [
   "packages/shared/src/ai-generation.ts",
-  "packages/shared/src/ai-request-headers.ts",
   "packages/shared/src/client-id.ts",
   "packages/shared/src/provider-event-stream.ts",
   "packages/shared/src/video-outline.ts",

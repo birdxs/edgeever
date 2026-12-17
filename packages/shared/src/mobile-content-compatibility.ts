@@ -4,8 +4,6 @@ import { FILE_ATTACHMENT_NODE_TYPE } from "./file-attachment";
 import { PDF_ATTACHMENT_NODE_TYPE } from "./pdf-attachment";
 import { PLUGIN_EMBED_NODE_TYPE } from "./plugin-embed";
 import { VIDEO_EMBED_NODE_TYPE } from "./video-embed";
-import { EMBEDDED_CANVAS_NODE_TYPE } from "./embedded-canvas";
-import { BOOKMARK_CARD_NODE_TYPE } from "./bookmark-card";
 import { EMPTY_EXTERNAL_LINK_NODE_TYPE } from "./empty-external-link";
 import type { SupportedLocale } from "./i18n/locales";
 
@@ -45,7 +43,6 @@ export const NATIVE_EDITOR_NODE_TYPES = new Set<string>([
   "edgeeverMergeDivider",
   "edgeeverVideoNote",
   EMPTY_EXTERNAL_LINK_NODE_TYPE,
-  BOOKMARK_CARD_NODE_TYPE,
   "inlineMath",
   "blockMath",
   ...FALLBACK_NODE_TYPES,
@@ -67,7 +64,6 @@ const MARKDOWN_EDITOR_NODE_TYPES = new Set<string>([
   PDF_ATTACHMENT_NODE_TYPE,
   PLUGIN_EMBED_NODE_TYPE,
   VIDEO_EMBED_NODE_TYPE,
-  EMBEDDED_CANVAS_NODE_TYPE,
 ]);
 
 const INLINE_PARENT_TYPES = new Set<string>(["paragraph", "heading"]);
@@ -323,9 +319,6 @@ export const projectNativeUnknownContentForMarkdown = (doc: TiptapDoc): TiptapDo
     if (!MARKDOWN_EDITOR_NODE_TYPES.has(node.type) || FALLBACK_NODE_TYPES.has(node.type)) {
       const structuralNode = node as TiptapNode;
       const original = FALLBACK_NODE_TYPES.has(node.type) ? parseOriginalNode(structuralNode.attrs) : structuralNode;
-      if (original && !FALLBACK_NODE_TYPES.has(original.type) && MARKDOWN_EDITOR_NODE_TYPES.has(original.type)) {
-        return original;
-      }
       const type = original?.type ?? getOriginalType(structuralNode.attrs);
       const text = original ? collectText(original) : "";
       const label = text || getFallbackLabel(type);

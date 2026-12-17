@@ -4,7 +4,6 @@ import type { PublicNoteProse } from "./note-prose";
 import { parseMemoLinkHref, parseMemoLinkTarget } from "./note-links";
 import type { NotebookSiteSettings } from "./notebook-site";
 import { getImageLink } from "./image-link";
-import { EMBEDDED_CANVAS_NODE_TYPE } from "./embedded-canvas";
 
 export type MemoShare = {
   memoId: string;
@@ -144,20 +143,6 @@ export const rewriteMemoResourcesForShare = (
             }),
           )
         : undefined;
-    if (
-      attrs
-      && node.type === EMBEDDED_CANVAS_NODE_TYPE
-      && typeof attrs.previewResourceId === "string"
-      && attrs.previewResourceId.trim()
-      && (!attrs.previewUrl || typeof attrs.previewUrl !== "string")
-    ) {
-      attrs.previewUrl = rewriteAttributeValue(
-        `/api/v1/resources/${encodeURIComponent(attrs.previewResourceId.trim())}/blob`,
-        token,
-        memoShareTokens,
-        access,
-      );
-    }
     const marks =
       "marks" in node && node.marks
         ? node.marks

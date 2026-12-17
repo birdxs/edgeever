@@ -842,7 +842,7 @@ const saveTweetFromMenu = async (
     const images = [];
     for (const image of tweet.images) {
       const stored = await readTweetImage(tabId, frameId, image.url, image.alt);
-      if (stored) images.push({ ...stored, quoted: image.quoted });
+      if (stored) images.push(stored);
     }
     const notebookId = await notebookForClip(settings);
     const { memoId } = await saveCapturedTweetNote(imageNoteClient(settings), {
@@ -1720,7 +1720,7 @@ const createClipMenus = () => {
   chrome.contextMenus.create({
     id: TWEET_MENU_ID,
     title: t("saveTweetToEdgeEver"),
-    contexts: ["page", "video", "link"],
+    contexts: ["page", "video"],
     documentUrlPatterns: TWEET_DOCUMENT_PATTERNS,
   }, () => {
     void chrome.runtime.lastError;

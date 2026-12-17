@@ -22,7 +22,6 @@ import {
   sealCompanionProcess,
 } from "@edgeever/shared/companion";
 import { createClientUuid } from "@edgeever/shared/client-id";
-import { parseAiRequestHeaders } from "@edgeever/shared/ai-generation";
 import { throwIfAborted } from "./abort-signal";
 import { createClientAiModel } from "./ai-model";
 
@@ -94,7 +93,6 @@ export const parsePreparedCompanion = (value: unknown): CompanionPreparedTurn | 
     if (!tool || typeof tool.name !== "string" || typeof tool.description !== "string" || !inputSchema) return [];
     return [{ name: tool.name, description: tool.description, inputSchema }];
   });
-  const requestHeaders = parseAiRequestHeaders(record.requestHeaders);
   return {
     turn: turn as unknown as CompanionTurn,
     provider: record.provider,
@@ -106,7 +104,6 @@ export const parsePreparedCompanion = (value: unknown): CompanionPreparedTurn | 
     tools,
     maxSteps: record.maxSteps,
     maxOutputTokens: record.maxOutputTokens,
-    ...(requestHeaders ? { requestHeaders } : {}),
   };
 };
 
@@ -268,7 +265,6 @@ export const streamDirectCompanion = async (
         baseUrl: prepared.baseUrl,
         apiKey: prepared.apiKey,
         modelId: prepared.modelId,
-        requestHeaders: prepared.requestHeaders,
         fetch: options.fetch,
       }),
       instructions: prepared.instructions,

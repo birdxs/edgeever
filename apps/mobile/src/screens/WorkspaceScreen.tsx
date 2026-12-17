@@ -1563,19 +1563,11 @@ export const WorkspaceScreen = ({
         activeNotebookId={activeNotebookId}
         notebooks={notebooks}
         onClose={() => setNotebookPickerOpen(false)}
-        onCreate={async (name, parentId, appearance) => {
+        onCreate={async (name, parentId) => {
           if (!client) {
             throw new Error("连接尚未就绪");
           }
-          const created = await client.createNotebook({ name, parentId });
-          let notebook = created.notebook;
-          if (appearance && (appearance.icon !== undefined || appearance.color !== undefined)) {
-            const updated = await client.updateNotebook(notebook.id, {
-              icon: appearance.icon ?? null,
-              color: appearance.color ?? null,
-            });
-            notebook = updated.notebook;
-          }
+          const { notebook } = await client.createNotebook({ name, parentId });
           queryClient.setQueryData<{ notebooks: Notebook[] }>(["mobile", "notebooks"], (current) => ({
             notebooks: [...(current?.notebooks ?? []).filter((item) => item.id !== notebook.id), notebook],
           }));
@@ -1589,27 +1581,6 @@ export const WorkspaceScreen = ({
               .catch(() => undefined);
           }
           return notebook.id;
-        }}
-        onUpdateAppearance={async (notebookId, appearance) => {
-          if (!client) {
-            throw new Error("连接尚未就绪");
-          }
-          const { notebook } = await client.updateNotebook(notebookId, {
-            icon: appearance.icon,
-            color: appearance.color,
-          });
-          queryClient.setQueryData<{ notebooks: Notebook[] }>(["mobile", "notebooks"], (current) => ({
-            notebooks: (current?.notebooks ?? []).map((item) => (item.id === notebook.id ? notebook : item)),
-          }));
-          try {
-            await upsertLocalNotebook(dataScope, notebook);
-            void queryClient.invalidateQueries({ queryKey: ["mobile", "notebooks"] });
-          } catch {
-            Alert.alert("更新外观失败，请重试", "更新笔记本外观失败，本地缓存尚未保存。", [{ text: "好的" }]);
-            void syncMobileLocalMirror(client, dataScope)
-              .then(() => queryClient.invalidateQueries({ queryKey: ["mobile", "notebooks"] }))
-              .catch(() => undefined);
-          }
         }}
         onSelect={(notebookId) => {
           setStartupNotebookPending(false);

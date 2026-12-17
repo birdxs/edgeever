@@ -36,8 +36,6 @@ import { createEdgeEverMathematics } from "@edgeever/shared/mathematics";
 import { PdfAttachment } from "@/components/editor/PdfAttachment";
 import { FileAttachment } from "@/components/editor/FileAttachment";
 import { createVideoEmbedExtension } from "@/components/editor/VideoEmbedNode";
-import { createBookmarkCardExtension } from "@/components/editor/BookmarkCardNode";
-import { createEmbeddedCanvasExtension } from "@/components/editor/EmbeddedCanvasNode";
 import { DetailsRailTooltip } from "@/components/editor/DetailsRailTooltip";
 import { NotebookSiteCodeBlock } from "./NotebookSiteCodeBlock";
 import { NotebookSiteArticleTools } from "./NotebookSiteArticleTools";
@@ -105,8 +103,6 @@ const SharedRichText = ({ content, site = false }: { content: PublicMemoShare["c
   const [imagePreview, setImagePreview] = useState<{ alt: string; url: string } | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const videoEmbedExtension = useMemo(() => createVideoEmbedExtension(), []);
-  const bookmarkCardExtension = useMemo(() => createBookmarkCardExtension(), []);
-  const embeddedCanvasExtension = useMemo(() => createEmbeddedCanvasExtension(), []);
   const editor = useEditor({
     extensions: [
       ...createEdgeEverDocumentExtensions({
@@ -116,8 +112,6 @@ const SharedRichText = ({ content, site = false }: { content: PublicMemoShare["c
         pdf: PdfAttachment,
         file: FileAttachment,
         videoEmbed: videoEmbedExtension,
-        bookmarkCard: bookmarkCardExtension,
-        embeddedCanvas: embeddedCanvasExtension,
         table: { table: { renderWrapper: true } },
       }),
       (site ? SiteCodeBlock : EdgeEverCodeBlock).configure({ lowlight: codeBlockLowlight, defaultLanguage: "plaintext" }),

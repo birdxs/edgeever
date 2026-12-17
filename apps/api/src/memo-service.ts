@@ -1,8 +1,5 @@
 import {
-  EMBEDDED_CANVAS_PREVIEW_FILENAME,
-  EMBEDDED_CANVAS_SCENE_FILENAME,
   hasPosterDocumentMarker,
-  listEmbeddedCanvasResourceIds,
   parsePosterDocument,
   hasWhiteboardDocumentMarker,
   listWhiteboardResourceIds,
@@ -1769,13 +1766,6 @@ export const updateMemoRecord = retryAtTableCutover(async (
        WHERE memo_id = ? AND is_deleted = 0 AND id IN (${removedAttachmentIds.map(() => "?").join(", ")})`,
     ).bind(id, ...removedAttachmentIds).all<ReleasedTableResource & { object_key: string; storage_config_id: string }>()
     : { results: [] };
-  const currentDoc = parseDoc(current.content_json);
-  const nextEmbeddedCanvasIds = hasDocumentUpdate && !nextTable && !nextWhiteboard
-    ? listEmbeddedCanvasResourceIds(contentJson)
-    : [];
-  const currentEmbeddedCanvasIds = hasDocumentUpdate && !nextTable && !nextWhiteboard
-    ? listEmbeddedCanvasResourceIds(currentDoc)
-    : [];
   const releasedWhiteboardRows = hasDocumentUpdate && nextWhiteboard
     ? await collectReleasedWhiteboardResources(
       db,
@@ -1786,17 +1776,6 @@ export const updateMemoRecord = retryAtTableCutover(async (
       revisionStatements.length > 0,
     )
     : [];
-  const releasedEmbeddedCanvasRows = hasDocumentUpdate && !nextTable && !nextWhiteboard
-    && (nextEmbeddedCanvasIds.length > 0 || currentEmbeddedCanvasIds.length > 0)
-    ? await collectReleasedEmbeddedCanvasResources(
-      db,
-      id,
-      current.updated_at,
-      currentEmbeddedCanvasIds,
-      nextEmbeddedCanvasIds,
-      revisionStatements.length > 0,
-    )
-    : [];
   const releasedResourceRows = [
     ...(releasedResources.results ?? []).map((row) => ({
       id: row.id,
@@ -1804,7 +1783,6 @@ export const updateMemoRecord = retryAtTableCutover(async (
       storageConfigId: row.storage_config_id,
     })),
     ...releasedWhiteboardRows,
-    ...releasedEmbeddedCanvasRows,
   ];
   const releaseResourceStatements = releasedResourceRows.map((resource) => db.prepare(
     `UPDATE resources SET is_deleted = 1, deleted_at = ?, updated_at = ? WHERE id = ? AND memo_id = ? AND is_deleted = 0`,
@@ -1971,43 +1949,40 @@ const normalizeMemoTitle = (value: string | null | undefined) => {
 };
 
 /**
- * Releases unreferenced internal snapshot resources (standalone whiteboard or
- * embedded canvas snapshots) while keeping active resources, retained
- * `memo_revisions` snapshots, and concurrent uploads started after the latest
- * known boundary.
+ * Releases unreferenced internal whiteboard snapshots (`whiteboard.excalidraw` and
+ * `whiteboard-preview.png`) while keeping active resources, retained `memo_revisions`
+ * snapshots, and any concurrent uploads started after the latest known boundary.
  */
-const collectReleasedSnapshotResources = async (
+const collectReleasedWhiteboardResources = async (
   db: DatabaseAdapter,
   memoId: string,
   currentUpdatedAt: string,
-  filenames: readonly [string, string],
-  currentIdsList: readonly string[],
-  nextIdsList: readonly string[],
+  currentWhiteboard: WhiteboardDocument | null,
+  nextWhiteboard: WhiteboardDocument,
   keepsCurrentRevision: boolean,
-  extractRevisionIds: (revision: { content_json: string; content_markdown: string }) => readonly string[],
 ): Promise<ReleasedTableResource[]> => {
   const [{ results: candidates }, { results: revisions }] = await Promise.all([
     db.prepare(
       `SELECT id, object_key, storage_config_id, created_at
        FROM resources
        WHERE memo_id = ? AND is_deleted = 0 AND filename IN (?, ?)`,
-    ).bind(memoId, filenames[0], filenames[1])
+    ).bind(memoId, WHITEBOARD_SCENE_FILENAME, WHITEBOARD_PREVIEW_FILENAME)
       .all<ReleasedTableResource & { object_key: string; storage_config_id: string; created_at: string }>(),
     db.prepare(
-      `SELECT content_json, content_markdown
+      `SELECT content_markdown
        FROM memo_revisions
        WHERE memo_id = ?`,
-    ).bind(memoId).all<{ content_json: string; content_markdown: string }>(),
+    ).bind(memoId).all<{ content_markdown: string }>(),
   ]);
   if (!candidates.length) return [];
 
-  const protectedIds = new Set<string>(nextIdsList);
-  const currentIds = new Set<string>(currentIdsList);
+  const protectedIds = new Set<string>(listWhiteboardResourceIds(nextWhiteboard));
+  const currentIds = new Set<string>(listWhiteboardResourceIds(currentWhiteboard));
   if (keepsCurrentRevision) {
     for (const resourceId of currentIds) protectedIds.add(resourceId);
   }
   for (const revision of revisions) {
-    for (const resourceId of extractRevisionIds(revision)) {
+    for (const resourceId of listWhiteboardResourceIds(parseWhiteboardDocument(revision.content_markdown))) {
       protectedIds.add(resourceId);
     }
   }
@@ -2023,41 +1998,3 @@ const collectReleasedSnapshotResources = async (
     .filter((row) => !protectedIds.has(row.id) && (row.created_at <= releaseCutoff || currentIds.has(row.id)))
     .map((row) => ({ id: row.id, objectKey: row.object_key, storageConfigId: row.storage_config_id }));
 };
-
-const collectReleasedWhiteboardResources = (
-  db: DatabaseAdapter,
-  memoId: string,
-  currentUpdatedAt: string,
-  currentWhiteboard: WhiteboardDocument | null,
-  nextWhiteboard: WhiteboardDocument,
-  keepsCurrentRevision: boolean,
-) =>
-  collectReleasedSnapshotResources(
-    db,
-    memoId,
-    currentUpdatedAt,
-    [WHITEBOARD_SCENE_FILENAME, WHITEBOARD_PREVIEW_FILENAME],
-    listWhiteboardResourceIds(currentWhiteboard),
-    listWhiteboardResourceIds(nextWhiteboard),
-    keepsCurrentRevision,
-    (revision) => listWhiteboardResourceIds(parseWhiteboardDocument(revision.content_markdown)),
-  );
-
-const collectReleasedEmbeddedCanvasResources = (
-  db: DatabaseAdapter,
-  memoId: string,
-  currentUpdatedAt: string,
-  currentIds: readonly string[],
-  nextIds: readonly string[],
-  keepsCurrentRevision: boolean,
-) =>
-  collectReleasedSnapshotResources(
-    db,
-    memoId,
-    currentUpdatedAt,
-    [EMBEDDED_CANVAS_SCENE_FILENAME, EMBEDDED_CANVAS_PREVIEW_FILENAME],
-    currentIds,
-    nextIds,
-    keepsCurrentRevision,
-    (revision) => listEmbeddedCanvasResourceIds(parseDoc(revision.content_json)),
-  );
